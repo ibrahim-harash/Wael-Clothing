@@ -43,7 +43,154 @@
             inset: 0;
             background-color: var(--bg-dark);
             background-image: radial-gradient(circle at center, rgba(245, 158, 11, 0.15) 0%, transparent 60%);
-            display: flex;
+    <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شاشة ترحيب</title>
+  <style>
+    :root {
+      --bg-color: #0b0c0e;
+      --accent-color: #f59e0b; /* لون متناسق مع الخلفية الداكنة */
+      --track-color: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: #ffffff;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* شاشة الترحيب */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      z-index: 9999;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #splash-logo {
+      max-width: 180px;
+      max-height: 180px;
+      object-fit: contain;
+      display: block;
+    }
+
+    #splash-logo.failed {
+      display: none;
+    }
+
+    /* شريط التحميل بدون أرقام */
+    .loader-bar {
+      width: 210px;
+      height: 4px;
+      background-color: var(--track-color);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .loader-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--accent-color);
+      border-radius: 999px;
+      animation: fillBar 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fillBar {
+      0% {
+        width: 0%;
+      }
+      100% {
+        width: 100%;
+      }
+    }
+
+    /* محتوى الصفحة الرئيسي */
+    #main-content {
+      padding: 40px 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة الترحيب -->
+  <div id="splash-screen" aria-hidden="true">
+    <img id="splash-logo" src="logo.png" alt="الشعار" />
+    <div class="loader-bar">
+      <div class="loader-fill"></div>
+    </div>
+  </div>
+
+  <!-- محتوى الموقع الأساسي -->
+  <main id="main-content">
+    <h1>أهلاً بك</h1>
+    <p>تم تحميل الصفحة الرئيسية.</p>
+  </main>
+
+  <script>
+    (function () {
+      const splash = document.getElementById("splash-screen");
+      const logo = document.getElementById("splash-logo");
+      const MAX_WAIT_MS = 2000; // الحد الأقصى للانتظار: ثانيتان فقط
+      let isHidden = false;
+
+      function hideLogoIfBroken() {
+        if (!logo) return;
+        logo.classList.add("failed");
+      }
+
+      function closeSplash() {
+        if (isHidden) return;
+        isHidden = true;
+        splash.classList.add("hidden");
+      }
+
+      // إخفاء الصورة فوراً إذا حدث خطأ في تحميلها
+      if (logo) {
+        logo.addEventListener("error", hideLogoIfBroken, { once: true });
+
+        // فحص فوري في حال انتهى التحميل مسبقاً بنتيجة فارغة/معطلة
+        if (logo.complete && logo.naturalWidth === 0) {
+          hideLogoIfBroken();
+        }
+      }
+
+      // مؤقت صارم: إغلاق شاشة الترحيب بعد ثانيتين كحد أقصى مهما كانت حالة الصورة أو الشبكة
+      const forceCloseTimer = setTimeout(closeSplash, MAX_WAIT_MS);
+
+      splash.addEventListener("transitionend", () => {
+        if (splash.classList.contains("hidden")) {
+          clearTimeout(forceCloseTimer);
+        }
+      }, { once: true });
+    })();
+  </script>
+</body>
+</html>        display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
